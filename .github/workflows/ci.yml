@@ -11,7 +11,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    if: vars.ZERO_COST_CONFIRMED == 'true'
+    # Standard public runners are free; this job uses no secrets, caches or artifacts.
+    # Private repositories must still pass the account-level spending interlock.
+    if: github.event.repository.visibility == 'public' || vars.ZERO_COST_CONFIRMED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
