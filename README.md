@@ -2,6 +2,10 @@
 
 **Active workflow: no Colab, no Google Drive, no paid GPU services.** GitHub stores source, runs CPU tests and can prepare a screenplay using the existing OpenRouter secret. Your own machine/instance executes Python directly. A dedicated private self-hosted runner can trigger local stages from Actions. The original notebooks are retained only as legacy reference; do not use them.
 
+## No dedicated GPU? Remote demo mode
+
+A separate CPU-only client now supports public Hugging Face GPU demos for reference images, character edits, short moving clips and a soundtrack candidate. See [REMOTE_DEMO.md](REMOTE_DEMO.md) for installation, explicit free-account controls and step-by-step commands. This is preview-only: public quotas and the motion endpoint's source resolution do not meet the original premium target. No automatic downgrade or paid fallback.
+
 ## Hardware and cost
 
 Standard hosted GitHub runners are CPU-only; do not run Wan/SDXL/ACE-Step there. The current quality-first Wan preset requires a CUDA-capable NVIDIA GPU with >=23 GiB visible VRAM and native BF16, around 32 GB system RAM (64 recommended), and substantial SSD space (200 GB recommended). These are conservative preflight checks, not guaranteed performance. Your 16 GB RAM laptop can control the project and run lightweight jobs but is not supported for this full premium preset. No paid fallback, slideshow or automatic lower-quality substitution. Existing instance charges/electricity remain your responsibility. Do not provision paid hardware.
