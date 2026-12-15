@@ -10,7 +10,7 @@ from scripts.run_studio import data_root, existing
 
 SPACES = {
     "reference": ("black-forest-labs/FLUX.1-schnell", "/infer"),
-    "still": ("multimodalart/Qwen-Image-Edit-Fast", "/infer"),
+    "still": ("Qwen/Qwen-Image-Edit", "/infer"),
     "clip": ("zerogpu-aoti/wan2-2-fp8da-aoti-faster", "/generate_video"),
     "music": ("timefractal/ACE-Step-Turbo-Music-Gen", "/generate_music"),
 }
@@ -86,7 +86,7 @@ def generate(p, stage, shot_id, free_account=False):
     elif stage == "still":
         S.require_approval(p, "reference")
         dest = S.file(p, "stills", shot_id, "png")
-        args = [handle_file(str(p/"reference/hero.png")), "Preserve the exact fox identity, coat and anatomy. Create a widescreen film shot: "+ S.STYLE + ", " + shot["image_prompt"], 1000+shot_id, False, 1.0, 8, False]
+        args = [handle_file(str(p/"reference/hero.png")), "Preserve the exact fox identity, coat and anatomy. Create a widescreen film shot: "+ S.STYLE + ", " + shot["image_prompt"], 1000+shot_id, False, 4.0, 50, False]
     elif stage == "clip":
         S.require_approval(p, "stills")
         dest = S.file(p, "clips", shot_id, "mp4")

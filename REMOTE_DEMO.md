@@ -43,7 +43,7 @@ Approve only after inspecting real files. Output: projects/fox_remote_v1/output/
 ## Endpoints
 
 - Reference: https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell
-- Reference edits: https://huggingface.co/spaces/multimodalart/Qwen-Image-Edit-Fast (8 steps, 60-second published GPU reservation, prompt rewriting disabled; live endpoint not yet tested). Existing stills are preserved; inspect consistency between old and new images. This does not increase or bypass the account quota.
+- Reference edits: https://huggingface.co/spaces/Qwen/Qwen-Image-Edit (50 steps, 240-second published GPU reservation, prompt rewriting disabled). Restored after the accelerated public demo returned repeated server errors. This original endpoint produced shot 1 in the Windows pilot; subsequent requests require sufficient free quota. Existing assets are preserved.
 - Motion: https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster
 - Music candidate: https://huggingface.co/spaces/timefractal/ACE-Step-Turbo-Music-Gen
 
