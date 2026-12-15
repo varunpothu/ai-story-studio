@@ -57,7 +57,7 @@ Q Quit"
             if ($stage -in 'still','clip') { $extra = @('--shot',(Read-Host 'Shot 1 or 2')) }
             if ((Read-Host 'Confirm original non-private assets may be sent to the public demo (type YES)') -eq 'YES') {
                 Invoke-Studio -m scripts.remote_studio $stage --allow-public-demo @extra @auth
-            }
+            } else { Write-Host "Generation cancelled: confirmation not accepted." -ForegroundColor Yellow }
         }
         { $_ -in '3','5','7','10' } {
             $stage = @{ '3'='reference'; '5'='stills'; '7'='clips'; '10'='audio' }[$choice]

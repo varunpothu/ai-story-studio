@@ -10,7 +10,7 @@ from scripts.run_studio import data_root, existing
 
 SPACES = {
     "reference": ("black-forest-labs/FLUX.1-schnell", "/infer"),
-    "still": ("Qwen/Qwen-Image-Edit", "/infer"),
+    "still": ("multimodalart/Qwen-Image-Edit-Fast", "/infer"),
     "clip": ("zerogpu-aoti/wan2-2-fp8da-aoti-faster", "/generate_video"),
     "music": ("timefractal/ACE-Step-Turbo-Music-Gen", "/generate_music"),
 }
@@ -86,7 +86,7 @@ def generate(p, stage, shot_id, free_account=False):
     elif stage == "still":
         S.require_approval(p, "reference")
         dest = S.file(p, "stills", shot_id, "png")
-        args = [handle_file(str(p/"reference/hero.png")), "Preserve the exact fox identity, coat and anatomy. Create a widescreen film shot: "+ S.STYLE + ", " + shot["image_prompt"], 1000+shot_id, False, 4.0, 50, False]
+        args = [handle_file(str(p/"reference/hero.png")), "Preserve the exact fox identity, coat and anatomy. Create a widescreen film shot: "+ S.STYLE + ", " + shot["image_prompt"], 1000+shot_id, False, 1.0, 8, False]
     elif stage == "clip":
         S.require_approval(p, "stills")
         dest = S.file(p, "clips", shot_id, "mp4")
@@ -105,7 +105,12 @@ def generate(p, stage, shot_id, free_account=False):
         return
     # No retries, no automatic provider switch, one explicit request only.
     client = connect(stage, free_account)
-    result = client.predict(*args, api_name=SPACES[stage][1])
+    from gradio_client.exceptions import AppError
+    print("Requesting", stage, "from", SPACES[stage][0], flush=True)
+    try:
+        result = client.predict(*args, api_name=SPACES[stage][1])
+    except AppError as exc:
+        raise SystemExit(f"Remote service stopped: {exc}\nExisting files retained. No retry or paid fallback.") from None
     src = output_path(result)
     meta = {"space": SPACES[stage][0], "stage": stage, "shot": shot_id, "preview_only": stage == "clip"}
     if stage in ("reference", "still"):
