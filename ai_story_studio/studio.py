@@ -1,4 +1,4 @@
-"""Cinematic Story Studio: cloud notebook backend. No paid endpoints."""
+"""Cinematic Story Studio: local or dedicated-instance backend. No paid endpoints."""
 import os, re, json, math, shutil, subprocess, tempfile, time, gc, hashlib
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
@@ -54,7 +54,7 @@ def director(p,key,preferred=''):
     import requests
     dest=p/'screenplay.json'
     if dest.exists():validate(plan(p),config(p));return plan(p)
-    if not key:raise ValueError('Set OPENROUTER_API_KEY in notebook Secrets.')
+    if not key:raise ValueError('Set OPENROUTER_API_KEY securely in the environment.')
     headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'}
     r=requests.get('https://openrouter.ai/api/v1/models',headers=headers,timeout=30);r.raise_for_status()
     models=free_models(r.json()['data'])
@@ -95,10 +95,10 @@ def validate(s,c):
 
 def gpu(min_gb=12):
     import torch
-    if not torch.cuda.is_available():raise RuntimeError('Cloud CUDA GPU unavailable. Stop; do not run locally.')
+    if not torch.cuda.is_available():raise RuntimeError('CUDA GPU unavailable. Stop before loading models.')
     props=torch.cuda.get_device_properties(0);gb=props.total_memory/1024**3
     print(f'{props.name}: {gb:.1f} GiB VRAM')
-    if gb<min_gb:raise RuntimeError(f'GPU below {min_gb} GiB preflight requirement; resume another free session.')
+    if gb<min_gb:raise RuntimeError(f'GPU below {min_gb} GiB preflight requirement; use a suitable owned instance.')
     return torch
 
 def clean():
@@ -153,7 +153,7 @@ def animate(p,seed=4000):
     if not todo:return
     torch=gpu(23 if c['engine']=='wan' else 12);from diffusers.utils import export_to_video
     if c['engine']=='wan':
-        if not torch.cuda.is_bf16_supported():raise RuntimeError('Wan preset requires BF16-capable cloud GPU.')
+        if not torch.cuda.is_bf16_supported(including_emulation=False):raise RuntimeError('Wan preset requires native BF16 CUDA support.')
         from diffusers import WanImageToVideoPipeline,AutoencoderKLWan
         vae=AutoencoderKLWan.from_pretrained(WAN_MODEL,subfolder='vae',torch_dtype=torch.float32)
         pipe=WanImageToVideoPipeline.from_pretrained(WAN_MODEL,vae=vae,image_encoder=None,image_processor=None,torch_dtype=torch.bfloat16)
@@ -198,7 +198,9 @@ def require_approval(p,stage):
     for name,h in json.loads(f.read_text()).items():
         if not (p/name).exists() or digest(p/name)!=h:raise RuntimeError(f'{stage} assets changed; review again.')
 
-def music(p,repo='/content/ACE-Step-1.5'):
+def music(p,repo=None):
+    if repo is None:repo=Path(os.environ.get('STUDIO_CACHE_DIR',str(p.parent/'model_cache')))/'ACE-Step-1.5'
+    Path(repo).parent.mkdir(parents=True,exist_ok=True)
     dest=p/'music/score.wav'
     if dest.exists():return
     gpu();repo=Path(repo)
@@ -212,7 +214,7 @@ def upscale(p):
     """Tiled Real-ESRGAN 4x per frame, downsample to exact 4K. Slow; no cheap fallback."""
     import urllib.request, numpy as np, cv2
     from spandrel import ModelLoader
-    torch=gpu(); weights=Path('/content/RealESRGAN_x4plus.pth')
+    torch=gpu(); weights=Path(os.environ.get('STUDIO_CACHE_DIR',str(p.parent/'model_cache')))/'RealESRGAN_x4plus.pth'; weights.parent.mkdir(parents=True,exist_ok=True)
     if not weights.exists():
         temp=weights.with_suffix('.tmp');urllib.request.urlretrieve('https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth',temp);temp.replace(weights)
     model=ModelLoader().load_from_file(weights).eval().to('cuda')

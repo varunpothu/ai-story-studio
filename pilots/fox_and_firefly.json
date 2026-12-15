@@ -1,0 +1,23 @@
+{
+  "title": "The Little Fox and the Lost Firefly",
+  "hero_description": "One juvenile red fox, realistic wild red fox anatomy, dense rust-red fur, cream-white chest and chin, black lower legs, white-tipped bushy tail, amber eyes, triangular ears, no clothing or accessories, gentle alert expression",
+  "music_prompt": "Instrumental cinematic orchestral miniature, warm delicate felt piano, soft legato strings, celesta sparkle and a gentle woodwind resolution. Quiet enchanted woodland mood, a sense of wonder and kindness, natural dynamics, no vocals, no drums, no dramatic stingers.",
+  "shots": [
+    {
+      "id": 1,
+      "image_prompt": "Wide low-angle 35mm establishing shot in a mossy ancient woodland at blue hour. The little red fox stands at the edge of a fern-lined path and notices one warm golden firefly hovering over a leaf, realistic dew and mist, gentle moonlight through the trees, warm point of light against cool green shadows. Entire fox visible, natural anatomy.",
+      "motion_prompt": "One continuous slow lateral dolly at fox eye level. The fox notices the golden firefly, takes one cautious small step and gently turns its head toward the light, ears twitch naturally, the tiny glowing insect drifts forward, ferns sway very subtly. Keep realistic fur, stable anatomy, natural speed, no sudden cuts.",
+      "speaker": "narrator",
+      "line": "Finn found a tiny light lost in the woods.",
+      "sfx": ""
+    },
+    {
+      "id": 2,
+      "image_prompt": "Medium-wide 50mm woodland clearing, same red fox in profile beside a fern-covered fallen log, tiny golden firefly hovering above the fox's nose then a warm cluster of distant firefly lights among reeds, soft mist, natural moonlight, restrained golden highlights and realistic textures.",
+      "motion_prompt": "Slow stable tracking shot, same fox takes two gentle steps along the fallen log then stops and watches the tiny golden firefly fly toward the distant soft cluster of lights. The fox relaxes its ears and settles, realistic body mechanics, subtle breathing and tail motion, natural woodland ambience, no scene cuts.",
+      "speaker": "narrator",
+      "line": "He guided it home, and the forest glowed.",
+      "sfx": ""
+    }
+  ]
+}

@@ -3,31 +3,22 @@ on:
   workflow_dispatch:
     inputs:
       story:
-        description: 'Original child-friendly story idea (no personal data)'
-        required: true
-        default: 'A young red fox helps a lost firefly return home'
+        description: Original child-friendly story idea (public if repository is public)
         type: string
-      duration:
-        description: 'Seconds (start small; full-motion shots)'
+        default: A young red fox helps a lost firefly return home
         required: true
+      duration:
         type: choice
         options: ['10', '30', '60', '120']
         default: '10'
-      engine:
-        description: 'Wan premium; LTX is an explicit alternative, not a fallback'
-        required: true
-        type: choice
-        options: [wan, ltx]
-        default: wan
       free_model:
-        description: 'Optional exact OpenRouter :free model ID (empty = dynamic selection)'
-        required: false
+        description: Optional exact zero-price :free model ID
         type: string
         default: ''
 permissions:
   contents: read
 concurrency:
-  group: studio-prepare-${{ github.repository }}
+  group: studio-prepare
   cancel-in-progress: false
 jobs:
   screenplay:
@@ -42,22 +33,20 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-ci.txt
-      - name: Free-only screenplay and self-contained GPU notebook
+      - name: Generate free-only screenplay JSON
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           STORY_TOPIC: ${{ inputs.story }}
           DURATION: ${{ inputs.duration }}
-          ENGINE: ${{ inputs.engine }}
           FREE_MODEL: ${{ inputs.free_model }}
         run: |
-          python -m scripts.prepare_notebook --project-id "film-${GITHUB_RUN_ID}" --topic "$STORY_TOPIC" --seconds "$DURATION" --engine "$ENGINE" --model "$FREE_MODEL" --output handoff/AI_Story_Studio.ipynb
-      - name: Upload small notebook only
+          python -m scripts.run_studio prepare --root handoff --project "film-${GITHUB_RUN_ID}" --topic "$STORY_TOPIC" --seconds "$DURATION" --model "$FREE_MODEL"
+      - name: Upload lightweight screenplay only
         uses: actions/upload-artifact@v4
         with:
-          name: cinematic-film-notebook
-          path: handoff/AI_Story_Studio.ipynb
+          name: screenplay
+          path: handoff/*/*.json
           if-no-files-found: error
           retention-days: 1
-      - name: Next steps
-        run: |
-          printf '%s\n' '### Screenplay prepared — video is not rendered' 'Download the cinematic-film-notebook artifact, unzip, upload the .ipynb to Google Colab, select a free hosted GPU and run each stage. Review the screenplay and assets. No OpenRouter key is needed in Colab for this handoff.' >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          echo 'Download screenplay JSON, then prepare on your own machine with --screenplay and matching topic/duration. No video is rendered by this CPU workflow.' >> "$GITHUB_STEP_SUMMARY"

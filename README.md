@@ -1,53 +1,57 @@
-# AI Story Studio — Cinematic Cloud Edition
+# AI Story Studio — GitHub + Own Instances
 
-Quality-first, English children's storytelling: original screenplay, a reference-conditioned photorealistic animal hero, full-motion shots, realistic synthetic narration, instrumental score, audio mixing and AI-upscaled UHD delivery. No local heavy processing or paid model fallback.
+**Active workflow: no Colab, no Google Drive, no paid GPU services.** GitHub stores source, runs CPU tests and can prepare a screenplay using the existing OpenRouter secret. Your own machine/instance executes Python directly. A dedicated private self-hosted runner can trigger local stages from Actions. The original notebooks are retained only as legacy reference; do not use them.
 
-**Status:** integrated pilot; six local tests pass. GitHub-hosted Actions and real AI/GPU inference have not yet been run. Native 4K, movie-studio quality, instant production and unlimited free GPU access are not guaranteed.
+## Hardware and cost
 
-## One-time GitHub setup
+Standard hosted GitHub runners are CPU-only; do not run Wan/SDXL/ACE-Step there. The current quality-first Wan preset requires a CUDA-capable NVIDIA GPU with >=23 GiB visible VRAM and native BF16, around 32 GB system RAM (64 recommended), and substantial SSD space (200 GB recommended). These are conservative preflight checks, not guaranteed performance. Your 16 GB RAM laptop can control the project and run lightweight jobs but is not supported for this full premium preset. No paid fallback, slideshow or automatic lower-quality substitution. Existing instance charges/electricity remain your responsibility. Do not provision paid hardware.
 
-1. Create a **private** repository named `ai-story-studio` in your GitHub account. Add a README when creating it to initialize `main`. Grant the ChatGPT GitHub connection access to this repository if you want the assistant to commit the files. Alternatively upload the contents of this archive (including the hidden `.github` directory) yourself using GitHub Desktop or Git. Do not upload the ZIP as a single file if you want Actions to discover the workflows.
-2. Before enabling jobs, review [GitHub billing](https://github.com/settings/billing) and [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Set applicable Actions/compute and storage spending controls to prevent overage, or use an account with no payment method and no paid billing arrangement. Private repositories have included allowances but additional use may be billed. GitHub's current controls govern actual charges; the repository variable below is only a user attestation, not an independent spending cap. If you cannot enforce zero paid spend, leave it unset and run the standalone Colab notebook instead.
-3. Repository **Settings → Secrets and variables → Actions → Secrets → New repository secret**: name `OPENROUTER_API_KEY`; enter a dedicated key from https://openrouter.ai/settings/keys. Use a free-only account/workspace with no paid credits or paid/BYOK providers. Never put keys in source, workflow inputs, notebook cells, Drive, or chat.
-4. Under **Settings → Secrets and variables → Actions → Variables**, create repository variable `ZERO_COST_CONFIRMED` = `true` only after step 2. Check that Actions are enabled. The film-preparation workflow intentionally skips its job until this variable is true. The CI workflow can also run without the variable while the repository is public: it uses a standard free CPU runner, no API keys, and no uploaded artifacts or caches. If the repository becomes private, CI again requires the variable. No schedules, paid GPU runners, or large render artifacts are configured.
+## Local installation (one time, on suitable owned instance)
 
-## Create a film
+Install Python 3.11, Git, FFmpeg/ffprobe, eSpeak NG, NVIDIA drivers, CUDA-enabled PyTorch from https://pytorch.org/get-started/locally/ and uv. Use a dedicated venv; on Windows use PowerShell or WSL2 on the GPU instance (Linux preferred for ACE-Step). Confirm that ffmpeg and espeak-ng are on PATH and CUDA is available. Clone:
+```sh
+git clone https://github.com/varunpothu/ai-story-studio.git
+cd ai-story-studio
+python -m venv .venv
+```
+Activate .venv for your OS, install compatible CUDA-enabled torch first using the official selector, then:
+```sh
+python -m pip install -r requirements-instance.txt
+python -m scripts.run_studio doctor
+```
+If you only want screenplay or diagnostics, install requirements-ci.txt and psutil rather than GPU dependencies. No models are downloaded by doctor. Heavy installation and real inference have not been validated on your hardware.
 
-1. In repository **Actions → Validate Studio → Run workflow**, run the tests. No key is needed for this workflow. Pushes to `main` that change production code also trigger checks when enabled.
-2. In **Actions → Prepare Cinematic Film → Run workflow**, enter the story idea, duration (start at 10 seconds), and `wan` engine (quality-first default). Leave the optional model ID empty for catalogue-based selection of a free model. The workflow validates zero-price catalogue entries, requests an explicitly free model with provider price caps, generates the screenplay, and produces a small self-contained notebook. It does not make paid fallback calls.
-3. Open the finished run, download the `cinematic-film-notebook` artifact, and unzip. Artifact retention is one day. Do not include sensitive personal information in story ideas; workflow inputs, logs and artifacts may be visible to anyone when the repository is public; keep original unpublished story ideas out of public runs.
-4. Open https://colab.research.google.com/ in your browser, upload `AI_Story_Studio.ipynb`, choose a **hosted GPU** runtime, not a local runtime, and run cells in order. Authorize Drive when prompted. This generated notebook already contains the screenplay, so it does not need your OpenRouter key in Colab. The ordinary `AI_Story_Studio.ipynb` in the repository also works independently of Actions and reads the key from Colab Secrets.
-5. Approve the story, hero, cinematic keyframes, full-motion shots, soundtrack and upscaled footage at the indicated stages. The notebook saves each completed asset to Drive. If disconnected, restart the same notebook with the same project ID to resume; no automatic free-cloud switching is promised.
-6. Final output: `MyDrive/AI_Story_Studio/film-<run-id>/output/story_4k.mp4` with `english.srt` and `render_report.json`. Preview and review before publication.
+## Generate the first film (no API key needed)
 
-## Why Actions + Colab?
+```sh
+python -m scripts.run_studio prepare --pilot
+python -m scripts.run_studio run
+```
+Default project is fox_firefly_v1, stored under projects/ outside Git tracking. Inspect the embedded screenplay first. The run command stops at each quality checkpoint: reference, stills, clips, audio, upscaled. Review the corresponding files, then e.g.:
+```sh
+python -m scripts.run_studio approve --asset reference --reviewed
+python -m scripts.run_studio run
+```
+Repeat for each review stage. Do not approve defective assets. For changed story or reference use a fresh project ID; delete rejected and dependent assets before rerunning. Final MP4: projects/fox_firefly_v1/output/story_4k.mp4. UHD is AI-upscaled, not native. Separate English SRT and render report are provided. Set STUDIO_DATA_DIR to another persistent path if desired. Optional STUDIO_CACHE_DIR controls ACE and Real-ESRGAN cache; set HF_HOME for Hugging Face weights. Keep model caches and projects out of Git.
 
-GitHub Actions standard hosted runners are CPU-based; GPU larger runners cost money even for public repositories. Actions therefore runs unit tests and the lightweight OpenRouter director only. Colab runs SDXL/IP-Adapter, Wan or explicitly chosen LTX, Kokoro, ACE-Step, Real-ESRGAN and FFmpeg. No remote-runner workaround, always-on free API server or quota bypass is provided. The premium Wan stage stops if a suitable roughly 24 GB BF16 GPU is unavailable. Free Colab does not guarantee that hardware. The user must start the GPU notebook and approve the stages. No automatic substitution with slideshows or lower quality. See [Engine notes](ENGINE_NOTES.md) for scope, licensing and recovery.
+For another story set OPENROUTER_API_KEY in the process environment securely (never commit it) or run the hosted Prepare Cinematic Film workflow and download its small screenplay artifact. Run prepare --project NEW_ID --topic "matching topic" --seconds 30 --screenplay /path/to/screenplay.json to import it. You can run voices separately on a CPU instance with Kokoro installed; use the same persistent project files for subsequent stages.
 
-## Repository contents
+## Optional one-click GitHub Actions on your own instance
 
-- `.github/workflows/ci.yml` — automated checks on free public standard CPU runners, with the spending interlock retained for private repositories
-- `.github/workflows/prepare-film.yml` — manual screenplay and portable GPU notebook workflow
-- `scripts/prepare_notebook.py` — regenerates notebook from current engine source, embeds validated screenplay as data, never embeds credentials
-- `ai_story_studio/studio.py` — model selection, project state, image/video/voice/music/upscale/composition code
-- `ai_story_studio/music_worker.py` — isolated ACE-Step integration
-- `ai_story_studio/test_studio.py`, `tests/test_handoff.py` — tests
-- `AI_Story_Studio.ipynb` — standalone Colab notebook
-- `requirements-ci.txt` — lightweight test/director dependencies (no GPU model downloads)
+**Never attach a self-hosted runner to this public repository.** Change visibility to private first, restrict collaborators, use a dedicated isolated machine rather than your main laptop, and register a repository runner via Settings → Actions → Runners → New self-hosted runner. Give it the label studio-gpu. Follow GitHub's generated instructions; do not share registration tokens. The runner must already have the dependencies above and the dedicated Python environment on PATH for its service account. Configure an absolute STUDIO_DATA_DIR outside the Git checkout in that account's environment, plus cache directories. Keep it online while running. No public-facing service, network tunnel or cloud credentials needed. Review GitHub billing and block overages; set ZERO_COST_CONFIRMED=true only after verification, then STUDIO_RUNNER_ENABLED=true after security and hardware setup. The new Run on Own Instance workflow refuses to run on a public repo, or before both variables are true. It uses only manual dispatch on the default branch, one job at a time. Choose doctor, prepare-pilot, run, approve (reviewed=true only after actual inspection), etc. Output stays on the instance, not GitHub artifacts. OpenRouter secret is exposed only to the prepare-story step. GitHub runner setup and account settings require the owner, and live GPU tests remain pending.
 
-## Development and validation
+## Hosted CPU workflows
 
-On a Linux CI runner with FFmpeg/ffprobe installed:
+- Validate Studio: unit tests and synthetic FFmpeg composition, no secrets or model downloads. Public standard runners are free; private runners require ZERO_COST_CONFIRMED.
+- Prepare Cinematic Film: optional free-only OpenRouter screenplay, small JSON artifact with one-day retention; budget interlock required. No film rendering or notebooks. Public runs and artifacts may be visible to everyone.
+
+Existing OpenRouter key: repository Settings → Secrets and variables → Actions → OPENROUTER_API_KEY. Never share keys or passwords in chat. Use a dedicated free-only key, no paid providers. Free quotas can stop generation. Actual account billing controls, not workflow variables, determine spending.
+
+## Validation and scope
 
 ```sh
 python -m pip install -r requirements-ci.txt
 python -m unittest discover -s ai_story_studio -t . -v
 python -m unittest discover -s tests -v
-python -m scripts.prepare_notebook --template-only --output AI_Story_Studio.ipynb
 ```
-
-The six tests cover zero-price model filters, synthetic media composition and subtitle timing, approval invalidation, project resume, notebook generation/compilation and workflow budget guards. The code has not been executed against live OpenRouter, GitHub Actions or Colab GPU services. Workflow action versions and Python dependencies must be reviewed periodically; model weights and ACE-Step upstream may change. A production release requires real pilot validation, security/dependency review, and human assessment of quality and child suitability.
-
-## Known limitations
-
-The current pilot is one main visible animal protagonist, narrator/offscreen dialogue, 10–120 seconds. Multi-character control, automated vision inspection, visible lip-sync, multilingual voices, longer films and the permanent browser dashboard are not implemented. Optional sound effects require licensed WAV assets. The first output will determine whether quality is acceptable; 4K is upscaled, not native. There is no guarantee of free GPU availability or render time. Do not purchase compute units if staying at zero budget.
+Initial six tests previously passed on GitHub; local-instance tests added. Actual AI inference, music quality and final cinematic output still need live GPU validation. Current pilot supports one main visible animal protagonist, English narration/offscreen dialogue and 10–120 seconds, with manual quality review. Visible lip-sync, multilingual dubbing and advanced multi-character animation remain future work. Check model/asset licences and child suitability before publishing. See ENGINE_NOTES.md for engine details (older notebook paths there are historical).

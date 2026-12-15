@@ -35,7 +35,13 @@ class HandoffTests(unittest.TestCase):
             self.assertEqual(workflow['permissions']['contents'],'read')
             for job in workflow['jobs'].values():
                 self.assertIn('ZERO_COST_CONFIRMED',job['if'])
-                self.assertEqual(job['runs-on'],'ubuntu-24.04')
+                if f.name == 'own-instance.yml':
+                    self.assertEqual(job['runs-on'], ['self-hosted', 'studio-gpu'])
+                    self.assertIn("visibility == 'private'",job['if'])
+                    self.assertIn('STUDIO_RUNNER_ENABLED',job['if'])
+                    self.assertEqual(set(workflow['on']),{'workflow_dispatch'})
+                else:
+                    self.assertEqual(job['runs-on'],'ubuntu-24.04')
                 self.assertIn('timeout-minutes',job)
         data=yaml.load((ROOT/'.github/workflows/prepare-film.yml').read_text(),Loader=yaml.BaseLoader)
         self.assertEqual(set(data['on']),{'workflow_dispatch'})
