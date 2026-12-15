@@ -18,3 +18,5 @@ handoff/
 
 .remote-venv/
 .local-image-venv/
+.local-audio-venv/
+/tools/
