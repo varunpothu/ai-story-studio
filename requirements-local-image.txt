@@ -1,0 +1,4 @@
+openvino-genai>=2025.4,<2027
+huggingface_hub>=0.30,<2
+Pillow>=10,<13
+psutil>=6,<8
