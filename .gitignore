@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+projects/
+outputs/
+handoff/
+*.mp4
+*.wav
+*.safetensors
+*.pth
+*.zip
