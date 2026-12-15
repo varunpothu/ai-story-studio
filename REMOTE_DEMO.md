@@ -6,6 +6,10 @@ This is a **limited full-motion prototype**, not a replacement for the premium n
 
 Hugging Face Spaces have shared GPU quotas, queues, outages and changing interfaces. See https://huggingface.co/docs/hub/en/spaces-api-endpoints . Use anonymous access or a free account with no payment method and no paid credit balance. Never use paid inference endpoints or buy quota. The script makes one generation request per invocation; no retries or account rotation. If a quota or endpoint error occurs, stop. Only submit original fictional prompts and images you are allowed to share; public Space operators process them. Never send personal data. The APIs below were identified from public app source; live generation has not been validated.
 
+## Windows menu launcher
+
+After installing Git and Python 3.11, clone the repository and open a PowerShell window in its folder. Run `powershell -File .\\Start-RemoteStudio.ps1`. The launcher installs only lightweight remote dependencies and provides a numbered menu for each generation and review stage. FFmpeg and optional CPU TTS still need installation as described below. If PowerShell execution policy blocks scripts, use the Python commands below instead of changing global security policy.
+
 ## Windows or Linux
 
 On the laptop install Git, Python 3.11, FFmpeg/ffprobe and eSpeak NG (for optional narration). Clone or pull the repository. Create a virtual environment and activate it, then:

@@ -15,3 +15,5 @@ handoff/
 *.safetensors
 *.pth
 *.zip
+
+.remote-venv/
